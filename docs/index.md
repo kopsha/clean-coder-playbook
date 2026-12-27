@@ -76,5 +76,5 @@ Swap the first two checks.
 Can you still order this book as a download without giving a delivery
 address?
 
-> _"Design and programming are human activities; forget that and all is lost."_  
-> Bjarne Stroustrup, 1991
+As you read [Principles](principles.md), think back to that €45 order.
+What would have saved you the rest of the morning?
