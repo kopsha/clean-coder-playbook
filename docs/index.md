@@ -16,7 +16,7 @@ Changing one line took a minute. You spend the rest of the morning
 tracing the calculation to make sure the new threshold applies only
 to standard delivery.
 
-> “Design and programming are human activities; forget that and all is lost.”
+> "Design and programming are human activities; forget that and all is lost."
 >
 > — Bjarne Stroustrup, [*Overload*, February 2021, p. 10](https://www.stroustrup.com/invisible.pdf#page=4)
 
@@ -62,7 +62,7 @@ front of you?
 
 ## Where should you start?
 
-Start with [Principles](principles.md). In “Simplicity”, the shop
+Start with [Principles](principles.md). In "Simplicity", the shop
 charges a flat rate for delivery. Read the first version of
 `shipping_cost` and stop there. How would you add the €15 express option?
 
