@@ -16,6 +16,13 @@ Changing one line took a minute. You spend the rest of the morning
 tracing how the two rates are calculated and checking that you've
 changed only one of them.
 
+> “Design and programming are human activities; forget that and all is lost.”
+>
+> — Bjarne Stroustrup, [*Overload*, February 2021, p. 10](https://www.stroustrup.com/invisible.pdf#page=4)
+
+When I say *easy to understand*, I mean easy for you, on your first
+morning with the checkout code.
+
 ## What would make this change easier?
 
 Now imagine you open the function that calculates the delivery charge.
@@ -76,5 +83,11 @@ Swap the first two checks.
 Can you still order this book as a download without giving a delivery
 address?
 
-> _"Design and programming are human activities; forget that and all is lost."_  
-> Bjarne Stroustrup, 1991
+Before you turn to [Principles](principles.md), name the two tests you
+wrote for the €45 order.
+
+Now suppose a colleague has to put the threshold back up to €50.
+You and I have just talked through what happens to each delivery charge.
+Your colleague missed that conversation.
+
+Could they tell from the names alone which test should fail and why?
