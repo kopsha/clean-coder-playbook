@@ -1,7 +1,5 @@
 # Principles
 
-## How to Read This Playbook
-
 Your colleague opens the checkout tests and finds these two names.
 
 - "Standard delivery is free above the threshold"
@@ -23,20 +21,11 @@ I'd call it "Standard delivery is free on a €45 order". Now your
 colleague can see at a glance that €45 falls between the old and new
 thresholds.
 
-Clarity is a **value**. One **principle** that follows from it is to
-make the consequences of a change easy to predict. Here's a **practice**
-you can try in code review. Read the test names together and ask which
-tests you expect to fail.
+Would you keep the €45 in the second name? The order total makes no
+difference to the express charge.
 
-If you keep having to open the tests to find the order total, you
-might agree on a **local rule** for the checkout. Include the total in
-the test name whenever it affects the charge. The name we just chose
-is one **example**.
-
-Some sections in this chapter explore a principle, such as simplicity.
-Others give you a rule to try. When you get to "Stop Writing Classes",
-ask what your colleague would find easier to do if you took the class
-away.
+I'd keep it here. It tells your colleague you tried both delivery
+methods on the same order.
 
 
 ## Control Flow
