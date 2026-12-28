@@ -1,28 +1,38 @@
 # Principles
 
-## How to Read This Playbook
+Your colleague opens the checkout tests and finds these two names.
 
-The guidance is organised as a hierarchy:
+- "Standard delivery is free above the threshold"
+- "Express delivery costs €15 on a €45 order"
 
-> **Values → Principles → Practices → Context-specific rules → Examples**
+When the threshold for free standard delivery goes back up from €40 to
+€50, which test should fail?
 
-Values and principles should remain durable. Practices and rules may change
-with the language, system, team, and problem.
+The first one?
 
-The major sections below state principles. Their bullet points describe
-practices that commonly support those principles; teams should turn them into
-context-specific rules only when their environment justifies doing so.
+How do you know?
 
-For example:
+You wrote the test. You remember using a €45 order.
 
-- **Value:** Simplicity
-- **Principle:** Build only what is currently justified
-- **Practice:** YAGNI
-- **Rule:** Do not add an extension point without a known second use case
-- **Example:** Start with a switch; introduce a registry when runtime
-  extensibility becomes necessary
+Suppose you'd used a €55 order in the first test instead. Would you
+still expect it to fail?
 
-"Keep it simple" is a durable principle. "Always use a switch" is not.
+Could you have given it exactly the same name?
+
+That's what bothers me about "Standard delivery is free above the
+threshold". With the threshold at €40, the name fits either order.
+Raise it to €50 and the test fails for €45 but passes for €55.
+
+I'd call it "Standard delivery is free on a €45 order". Now your
+colleague can predict the failure without opening the test.
+
+When you name a test, a function or a variable, think about the
+decisions someone will make on the strength of that name. What do
+they need to know to make those decisions?
+
+Look again at the names you chose. How much of our conversation would
+your colleague need to hear before they could tell you which test
+should fail?
 
 
 ## Control Flow
