@@ -6,26 +6,34 @@ Your colleague opens the checkout tests and finds these two names.
 - "Express delivery costs €15 on a €45 order"
 
 When the threshold for free standard delivery goes back up from €40 to
-€50, which test should fail? Try it with the names you chose, too.
+€50, which test should fail?
 
 The first one. A €45 order no longer qualifies for free standard
 delivery. Express delivery still costs €15.
 
-But how would your colleague know the first test uses a €45 order?
+How did you know the first test used a €45 order?
 
-With the threshold at €40, the test passes and the name reads well.
-Your colleague might expect the test to pick a total just above whatever
-threshold the shop sets. If it did, it would still pass after the change.
+You wrote it.
+
+Suppose you'd used a €55 order in the first test instead. Would you
+still expect it to fail?
+
+Could you have given it exactly the same name?
+
+That's what bothers me about "Standard delivery is free above the
+threshold". With the threshold at €40, the name fits either order.
+Raise it to €50 and the test fails for €45 but passes for €55.
 
 I'd call it "Standard delivery is free on a €45 order". Now your
-colleague can see at a glance that €45 falls between the old and new
-thresholds.
+colleague can predict the failure without opening the test.
 
-Would you keep the €45 in the second name? The order total makes no
-difference to the express charge.
+When you name a test, a function or a variable, think about the
+decisions someone will make on the strength of that name. What do
+they need to know to make those decisions?
 
-I'd keep it here. It tells your colleague you tried both delivery
-methods on the same order.
+Look again at the names you chose. How much of our conversation would
+your colleague need to hear before they could tell you which test
+should fail?
 
 
 ## Control Flow
