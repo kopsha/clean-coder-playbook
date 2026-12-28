@@ -8,12 +8,11 @@ Your colleague opens the checkout tests and finds these two names.
 When the threshold for free standard delivery goes back up from €40 to
 €50, which test should fail?
 
-The first one. A €45 order no longer qualifies for free standard
-delivery. Express delivery still costs €15.
+The first one?
 
-How did you know the first test used a €45 order?
+How do you know?
 
-You wrote it.
+You wrote the test. You remember using a €45 order.
 
 Suppose you'd used a €55 order in the first test instead. Would you
 still expect it to fail?
