@@ -2,27 +2,41 @@
 
 ## How to Read This Playbook
 
-The guidance is organised as a hierarchy:
+Your colleague opens the checkout tests and finds these two names.
 
-> **Values → Principles → Practices → Context-specific rules → Examples**
+- "Standard delivery is free above the threshold"
+- "Express delivery costs €15 on a €45 order"
 
-Values and principles should remain durable. Practices and rules may change
-with the language, system, team, and problem.
+When the threshold for free standard delivery goes back up from €40 to
+€50, which test should fail? Try it with the names you chose, too.
 
-The major sections below state principles. Their bullet points describe
-practices that commonly support those principles; teams should turn them into
-context-specific rules only when their environment justifies doing so.
+The first one. A €45 order no longer qualifies for free standard
+delivery. Express delivery still costs €15.
 
-For example:
+But how would your colleague know the first test uses a €45 order?
 
-- **Value:** Simplicity
-- **Principle:** Build only what is currently justified
-- **Practice:** YAGNI
-- **Rule:** Do not add an extension point without a known second use case
-- **Example:** Start with a switch; introduce a registry when runtime
-  extensibility becomes necessary
+With the threshold at €40, the test passes and the name reads well.
+Your colleague might expect the test to pick a total just above whatever
+threshold the shop sets. If it did, it would still pass after the change.
 
-"Keep it simple" is a durable principle. "Always use a switch" is not.
+I'd call it "Standard delivery is free on a €45 order". Now your
+colleague can see at a glance that €45 falls between the old and new
+thresholds.
+
+Clarity is a **value**. One **principle** that follows from it is to
+make the consequences of a change easy to predict. Here's a **practice**
+you can try in code review. Read the test names together and ask which
+tests you expect to fail.
+
+If you keep having to open the tests to find the order total, you
+might agree on a **local rule** for the checkout. Include the total in
+the test name whenever it affects the charge. The name we just chose
+is one **example**.
+
+Some sections in this chapter explore a principle, such as simplicity.
+Others give you a rule to try. When you get to "Stop Writing Classes",
+ask what your colleague would find easier to do if you took the class
+away.
 
 
 ## Control Flow
