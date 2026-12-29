@@ -34,40 +34,44 @@ Look again at the names you chose. How much of our conversation would
 your colleague need to hear before they could tell you which test
 should fail?
 
+Your colleague still has to work out whether €45 qualifies for free
+delivery. You've saved them a trip into the test to find the amount.
+
+That's a small example of what I mean by *simplicity*. Some of the
+work comes with the problem. We create the rest by the way we
+write the program.
+
+When someone tells you a design is simpler, ask them to show you
+what you no longer have to do. Then check who, if anyone, has to
+do it instead.
+
 
 ## Simplicity
 
-Let's go back to the day the shop opened. The shop charges €5 for
-standard delivery, however much you spend. That's the only option.
+Let's go back to the day the shop opened. Delivery costs €5, however
+much you spend.
 
 ```python
 def shipping_cost() -> Money:
     return Money("5.00")
 ```
 
-The shop now wants to offer express delivery for €15. Standard
-delivery still costs €5.
+The shop wants to offer express delivery for €15 and keep standard
+delivery at €5. Stop here and write your version of `shipping_cost`.
 
-Stop here and write your version of `shipping_cost`. What would you
-pass to it?
-
-Would you have written the same code if express delivery also cost €5?
-
-You'd still have to tell the warehouse which delivery method the
-customer chose. Would you have to tell `shipping_cost`?
-
-I'd leave the function alone. It's only when the two prices differ
-that `shipping_cost` needs to know which method the customer chose.
-
-Here's my version for €5 standard delivery and €15 express delivery.
+Here's mine.
 
 ```python
+STANDARD_RATE = Money("5.00")
+EXPRESS_RATE = Money("15.00")
+
+
 def shipping_cost(method: DeliveryMethod) -> Money:
     match method:
         case DeliveryMethod.STANDARD:
-            return Money("5.00")
+            return STANDARD_RATE
         case DeliveryMethod.EXPRESS:
-            return Money("15.00")
+            return EXPRESS_RATE
         case _:
             raise ValueError(f"Unknown delivery method: {method}")
 
@@ -76,20 +80,60 @@ assert shipping_cost(DeliveryMethod.STANDARD) == Money("5.00")
 assert shipping_cost(DeliveryMethod.EXPRESS) == Money("15.00")
 ```
 
-Why bother with that last case? Suppose a colleague adds free
-collection from the shop and forgets to change `shipping_cost`.
-If I'd written "€15 for express, €5 for everything else", we'd
-charge you €5 to come and collect your own order. I'd sooner raise
-an error for a method we don't know how to price.
+I've assumed those are the only two methods we know how to price.
+If we get a third, I'd sooner raise an error than guess what to charge.
 
-Now bring back the €50 threshold for free standard delivery. Try
-the €45 and €55 orders again. For the first time, knowing that both
-customers chose standard delivery won't tell you what to charge.
+Suppose your colleague wrote one line differently.
 
-I'd pass in the order total and use it only in the standard case.
+```python
+EXPRESS_RATE = STANDARD_RATE + Money("10.00")
+```
 
-Could you tell from your code that express delivery still costs €15
-without reading how you calculate the standard charge?
+Both tests pass. Which version is simpler?
+
+Change `STANDARD_RATE` to €6 in each version. Which tests fail?
+
+The standard delivery test fails in both. In your colleague's version
+the express test fails too. Express delivery now costs €16.
+
+To keep express delivery at €15 in that version, you'd have to change
+the €10 to €9 as well. Try explaining that second edit to the person
+who asked you to change one price.
+
+Now suppose the shop had said, "Express delivery always costs €10
+more than standard delivery."
+
+I'd take your colleague's version. In mine, every time you changed
+the standard rate you'd have to remember to change the express rate
+as well. In theirs, you can read the rule straight off the page.
+
+The two prices tell you what to charge today. They don't tell you
+whether the prices have to change together. That's a question for
+the shop.
+
+### What can you leave out?
+
+- **Build what you need today.** Before you design a plug-in system,
+  find out who needs to extend the program without changing it.
+- **Make the rule obvious.** `3 * STANDARD_RATE` also gives you €15
+  when the standard rate is €5. Which of the shop's rules does it
+  express?
+- **Remove duplication when it represents one decision.** If the
+  basket and the checkout both calculate the same delivery charge,
+  give that calculation one home.
+- **Keep independent decisions separate.** If gift wrapping also
+  costs €5, let it have a price of its own.
+- **Measure before you optimise.** A cache may save you a trip to
+  the database. Is that trip slowing you down enough to justify
+  working out when to throw the cached result away?
+- **Delete what you no longer use.** When you remove a feature,
+  look for the code, configuration and dependencies that only it
+  needed. Every switch you leave behind gives the next programmer
+  another case to consider.
+
+Sometimes the simplest change adds code. Think of the test you
+wrote for express delivery in the introduction. How much of that
+morning would it have saved you?
 
 
 ## Control Flow
@@ -101,11 +145,9 @@ without reading how you calculate the standard charge?
 - Keep each unit at one consistent level of abstraction.
 - Make exceptional paths as deliberate and understandable as successful paths.
 
-A reader should be able to follow the execution of a unit without reconstructing
-the whole system in their head.
-
-For example, guard clauses can make preconditions explicit and keep the main
-path visible:
+Suppose you're about to change the call to `collectPayment`. What do
+you know about the order by the time you get there? Try answering
+that question in each version of `submit` below.
 
 ```ts
 // Harder to follow
@@ -133,6 +175,13 @@ function submit(order: Order): Receipt {
   return createReceipt(payment);
 }
 ```
+
+In both versions the order has at least one item and the customer
+can buy it. In the first you establish that by working your way out
+through two enclosing `if` statements. In the second you can read
+down the page and rule out each failure as you go.
+
+If you could already do that with the original code, I'd leave it alone.
 
 
 ## Decomposition
@@ -165,8 +214,11 @@ async function checkout(
 const receipt = await checkout(order, stripeGateway.charge);
 ```
 
-The domain operation does not need to know which payment provider performs the
-charge, and a test can supply the same capability without infrastructure.
+We've given the caller another argument to supply. What did we get
+in return? To check how much `checkout` charges, a test can pass in
+an asynchronous function that records the amount and returns a payment.
+You can write that test without knowing how to log in to the payment
+provider or how to undo a charge.
 
 
 ## Stop Writing Classes
@@ -213,7 +265,8 @@ Apply the same pressure to the structure surrounding a class:
 
 Use a class when instances have a meaningful identity or lifecycle, preserve
 state across operations, or protect invariants by keeping related behaviour and
-data together. Do not introduce one merely to give a single operation a noun.
+data together. When you're tempted to remove one, ask what its callers
+would have to do for themselves.
 
 
 ## Correctness
@@ -261,6 +314,11 @@ class Quantity {
 }
 ```
 
+Take away `ReceiptFormatter` and you can still format a receipt in
+one call. Take away `Quantity` and pass numbers around instead. Where
+would you check that you weren't about to dispatch half a book?
+How many callers would need to know about that check?
+
 Separate decisions from effects when doing so makes the behaviour easier to
 verify:
 
@@ -304,8 +362,12 @@ it("rejects checkout when the order is empty", async () => {
 - Prefer reversible decisions when uncertainty is high.
 - Deliver the smallest useful slice and learn from it.
 
-Small steps reduce risk, shorten feedback loops, and make mistakes easier to
-locate and reverse.
+Suppose you move the express check and lower the threshold in the
+same edit. The express test fails. Which change broke it?
+
+Run the test after moving the check, while the threshold is still
+€50. If it fails, you can rule out the change to the threshold.
+That's one reason to separate a refactoring from a change in behaviour.
 
 A useful increment crosses the layers it needs to deliver verified behaviour;
 it is not merely one unfinished architectural layer:
@@ -328,11 +390,10 @@ Change 4: add production telemetry and failure handling
 - Revise decisions when new evidence appears.
 - Make failures fast, visible, and informative.
 
-Feedback is valuable only when it can influence the work. Automate it where
-possible and keep it close to the decision it evaluates.
-
-Prefer structured, actionable telemetry over messages that lose the context of
-an operation:
+Before you record an event, ask what decision it will help you make.
+A customer gives you a payment reference and asks whether the order
+went through. What would you like to have recorded when checkout
+completed?
 
 ```python
 logger.info(
@@ -345,8 +406,13 @@ logger.info(
 )
 ```
 
-Record enough context to investigate behaviour, but do not log secrets or full
-request payloads by default.
+With both references in the same record, you can look up the order
+without piecing together a sequence of events from their timestamps.
+If you can't find the event, can you conclude that the payment failed?
+Would you ask the customer to pay again?
+
+Record enough context to investigate the outcome. Keep secrets and
+full checkout requests out of the log.
 
 
 ## Collective Maintainability
@@ -359,8 +425,15 @@ request payloads by default.
 - Improve code whenever you work in it without expanding changes recklessly.
 - Treat the codebase as a shared responsibility.
 
-Maintainability is a property of both software and team practice. Code that
-only one person can safely change is an operational risk.
+Imagine your colleague is reviewing the change from €5 to €6. They
+find a test that expects express delivery to cost €15. Where can they
+find out whether that price was meant to stay fixed?
+
+Once you've settled that with the shop, put the answer where the
+next person will look. If the prices are independent, I'd explain
+in the review why I changed one test and left the other alone.
+Then I'd put the two rates side by side in the code, each with a
+price of its own.
 
 
 ## Sustainable Engineering
@@ -373,8 +446,14 @@ only one person can safely change is an operational risk.
 - Do not trade long-term system health for unexamined short-term speed.
 - Keep operational responsibilities proportional to the team's capacity.
 
-Sustainable work is not slower work. It avoids the recurring cost of exhaustion,
-fragile systems, emergency releases, and preventable rework.
+I might try a €45 order by hand to settle a question about the
+checkout. Would I ask everyone who releases it to remember which
+order to try, which delivery methods to select and what to expect?
+
+Those two tests from the introduction give us a way to repeat the
+check. We pay for that convenience every time we have to update the
+tests. How often do we expect to repeat the check? How often do we
+expect the rule to change?
 
 
 ## Core eXtreme Programming Practices
@@ -400,7 +479,16 @@ enable frequent integration, and frequent feedback keeps simple designs honest.
 
 ## Applying the Playbook
 
-When rules appear to conflict, ask:
+Pick a change you've just made. Show a colleague the old code and
+the new code. Tell them what they can now do more easily. Be specific.
+
+> "Before, to find out which test would fail, you had to open it and
+> look up the order total. Now you can tell from the name."
+
+Try it from the caller's point of view as well. If you made one
+function simpler by giving its callers more work, was it worth it?
+
+When rules appear to conflict, ask yourself these questions.
 
 1. Which choice makes the behaviour easiest to understand?
 2. Which choice makes correctness easiest to verify?
@@ -413,8 +501,8 @@ When rules appear to conflict, ask:
 9. Is each new abstraction supported by concrete cases?
 10. Can another team member safely understand, operate, and change it?
 
-Choose deliberately, document consequential trade-offs, and revise the decision
-when the context changes.
+Finally, what would make you change your mind? For the two delivery
+rates, all it took was one sentence from the shop.
 
 
 ## Language-specific Guidance
