@@ -35,6 +35,63 @@ your colleague need to hear before they could tell you which test
 should fail?
 
 
+## Simplicity
+
+Let's go back to the day the shop opened. The shop charges €5 for
+standard delivery, however much you spend. That's the only option.
+
+```python
+def shipping_cost() -> Money:
+    return Money("5.00")
+```
+
+The shop now wants to offer express delivery for €15. Standard
+delivery still costs €5.
+
+Stop here and write your version of `shipping_cost`. What would you
+pass to it?
+
+Would you have written the same code if express delivery also cost €5?
+
+You'd still have to tell the warehouse which delivery method the
+customer chose. Would you have to tell `shipping_cost`?
+
+I'd leave the function alone. It's only when the two prices differ
+that `shipping_cost` needs to know which method the customer chose.
+
+Here's my version for €5 standard delivery and €15 express delivery.
+
+```python
+def shipping_cost(method: DeliveryMethod) -> Money:
+    match method:
+        case DeliveryMethod.STANDARD:
+            return Money("5.00")
+        case DeliveryMethod.EXPRESS:
+            return Money("15.00")
+        case _:
+            raise ValueError(f"Unknown delivery method: {method}")
+
+
+assert shipping_cost(DeliveryMethod.STANDARD) == Money("5.00")
+assert shipping_cost(DeliveryMethod.EXPRESS) == Money("15.00")
+```
+
+Why bother with that last case? Suppose a colleague adds free
+collection from the shop and forgets to change `shipping_cost`.
+If I'd written "€15 for express, €5 for everything else", we'd
+charge you €5 to come and collect your own order. I'd sooner raise
+an error for a method we don't know how to price.
+
+Now bring back the €50 threshold for free standard delivery. Try
+the €45 and €55 orders again. For the first time, knowing that both
+customers chose standard delivery won't tell you what to charge.
+
+I'd pass in the order total and use it only in the standard case.
+
+Could you tell from your code that express delivery still costs €15
+without reading how you calculate the standard charge?
+
+
 ## Control Flow
 
 - Build control flow from sequence, selection, and iteration.
@@ -157,43 +214,6 @@ Apply the same pressure to the structure surrounding a class:
 Use a class when instances have a meaningful identity or lifecycle, preserve
 state across operations, or protect invariants by keeping related behaviour and
 data together. Do not introduce one merely to give a single operation a noun.
-
-
-## Simplicity
-
-- Implement the simplest design that satisfies the current requirements.
-- Do not build speculative flexibility.
-- Prefer obvious code over clever code.
-- Remove duplication when doing so reveals a useful concept.
-- Do not force superficially similar code into one abstraction when its reasons
-  to change are different.
-- Optimise only when evidence identifies a meaningful problem.
-- Delete code, configuration, and dependencies that no longer earn their place.
-
-Simple does not mean simplistic. A simple design makes its essential complexity
-visible without adding accidental complexity.
-
-Start with the concrete requirement rather than an abstraction for imagined
-variation:
-
-```python
-# One known case: keep it direct.
-def shipping_cost(order: Order) -> Money:
-    return FLAT_SHIPPING_RATE
-```
-
-Introduce alternatives when the domain actually requires them:
-
-```python
-def shipping_cost(order: Order) -> Money:
-    match order.delivery_method:
-        case DeliveryMethod.STANDARD:
-            return Money("5.00")
-        case DeliveryMethod.EXPRESS:
-            return Money("15.00")
-```
-
-There is no need for a strategy hierarchy until the known cases justify one.
 
 
 ## Correctness
