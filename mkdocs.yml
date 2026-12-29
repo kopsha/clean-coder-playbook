@@ -9,6 +9,7 @@ nav:
   - Introduction: index.md
   - Principles: principles.md
   - Practices:
+      - Extreme Programming: practices/extreme-programming.md
       - Object Calisthenics: practices/object-calisthenics-summary.md
   - Language guides:
       - JavaScript: guides/javascript.md

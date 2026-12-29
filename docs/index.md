@@ -14,7 +14,8 @@ change._
 
 - **Structured programming** makes control flow explicit so developers
   can reason about a program one part at a time.
-- **Extreme Programming (XP)** uses frequent feedback to guide design.
+- **[Extreme Programming (XP)](practices/extreme-programming.md)** uses
+  frequent feedback to guide design.
   In test-driven development (TDD), developers specify the desired
   behaviour in a failing test before implementing it.
 - **The Zen of Python** favours simple, explicit code that is easy to read.
