@@ -23,8 +23,8 @@ relative to the threshold.
 ### Control flow
 
 - Build control flow from sequence, selection and iteration.
-- Keep each function at one level of abstraction. Make the next step
-  clear without requiring the reader to trace other functions.
+- Make the next step clear without requiring the reader to trace other
+  functions.
 - Keep side effects out of conditions. Name a complex condition for the
   decision it represents, such as "eligible for a refund".
 - Use a default branch only when the same action applies to every
@@ -38,7 +38,8 @@ represent equally important alternatives.
 ### Interfaces and contracts
 
 - Define what an operation accepts, what it guarantees and how it can
-  fail. Require only the capabilities it uses.
+  fail.
+- Require only the data and capabilities the operation needs.
 - Give results a predictable structure. A search can return a collection
   regardless of how many matches it finds.
 - Make side effects and costly operations explicit in the interface.
@@ -46,33 +47,45 @@ represent equally important alternatives.
 
 ### Data and state
 
+- Make invalid states difficult to represent. Validate external data
+  at system boundaries so later operations can rely on those checks.
+- Distinguish missing, empty, zero and false when they have different
+  meanings. If a missing delivery charge means the price is unknown,
+  defaulting to zero makes delivery free.
 - Keep mutable state local to the code that owns it. Prefer immutable
   values when several parts of the system share them.
 - Use local mutation when it is simpler than copying. For example,
   append items to a new collection as you build it.
-- Distinguish missing, empty, zero and false when they have different
-  meanings.
 
-If a missing delivery charge means the price is unknown, defaulting
-to zero makes delivery free.
+### Comments and documentation
+
+- Document the parts of a public contract that callers cannot infer
+  from the interface.
+- Use comments to explain non-obvious constraints and decisions. Keep
+  them close to the code they affect and revise them when the reasoning
+  changes.
 
 ## Make behaviour easy to verify
 
-### Correctness
+### Failure handling
 
-- Make invalid states difficult to represent.
-- Validate external data at system boundaries. Represent validated values
-  so that later operations can rely on those checks.
+- Distinguish an expected outcome from a failure. An empty search result
+  means there were no matches. An unavailable data source leaves the
+  result unknown.
 - Describe what prevented the operation from succeeding. Use a distinct
-  error type when callers need to handle a failure differently. Provide
-  details as structured data so callers can act without parsing messages.
+  error type when callers need to handle a failure differently.
+- Provide details as structured data so callers can act without parsing
+  messages.
 - Handle failures where recovery is possible. Otherwise, let them
-  propagate. When translating a failure at a boundary, preserve the
-  original cause for diagnosis.
+  propagate. Preserve the original cause when translating a failure
+  at a boundary.
+- Record enough context to diagnose the failure. Omit secrets and avoid
+  logging entire requests.
 
 ### Dependencies and side effects
 
-- Make dependencies explicit. Pass only the data an operation needs.
+- Make dependencies explicit so callers can tell what an operation
+  relies on.
 - Separate decisions from side effects when doing so makes either
   easier to verify.
 - Make the owner of each resource responsible for releasing it on
@@ -87,9 +100,19 @@ to zero makes delivery free.
 - Use test doubles at system boundaries when external services make
   tests slow or unpredictable. Check the real integration separately.
 - When practical, reproduce a defect with a failing test before fixing it.
+- Before refactoring, check that tests cover the behaviour that must
+  stay the same. Add missing tests and confirm that they pass against
+  the existing code.
 
 Test a price calculation without taking a payment. Check separately
 that the payment provider receives the calculated amount.
+
+### Feedback
+
+- Seek feedback from reviewers and users while it can still influence
+  the decision.
+- Automate repeated checks and run them as soon as the code changes.
+- Observe the effects of each release in production.
 
 ## Keep changes inexpensive
 
@@ -116,9 +139,10 @@ alone do not tell us whether the rates should change together.
 
 - Group code that changes for the same reason. Hide decisions likely to
   change behind small, stable interfaces.
-- Give each function one purpose. Extract a step when its name lets the
-  reader understand the caller without opening the function. Keep
-  cohesive logic together even when it exceeds a preferred line count.
+- Give each function one purpose and keep it at one level of abstraction.
+  Keep cohesive logic together even when it exceeds a preferred line count.
+- Extract a step when its name lets the reader understand the caller
+  without opening the function.
 - Judge a boundary by the work it saves across all callers. A shorter
   function can leave every caller responsible for the same checks.
 - Prefer composition when inheritance would couple otherwise independent
@@ -128,6 +152,24 @@ A function usually suffices for a single operation. Use a class when
 instances have an identity or lifecycle, maintain state or protect an
 invariant. For example, an immutable `Quantity` that accepts only positive
 whole numbers saves each caller from repeating that check.
+
+### Incremental development
+
+- Deliver small, complete changes that the team can verify independently.
+- Keep the main branch releasable. Automate routine releases and plan
+  how to recover from a failed release.
+- Separate refactoring from changes in behaviour to make failures easier
+  to trace.
+- Prefer reversible decisions while requirements are uncertain. Revise
+  them when the evidence changes.
+
+### Shared maintenance
+
+- Agree on conventions and use them consistently.
+- Share responsibility for critical code. More than one team member
+  should be able to change and operate it safely.
+- Keep a sustainable pace. Account for the recurring cost of workarounds
+  and the team's capacity to maintain what it builds.
 
 ## Comparing designs
 
@@ -153,65 +195,14 @@ the discount on the saved invoice.
 Record significant trade-offs and the evidence that would justify
 revisiting the decision.
 
-## Working as a team
+## Practices and language guides
 
-### Incremental development and feedback
-
-- Deliver small, complete changes that the team can verify independently.
-  Keep the main branch releasable.
-- Seek feedback while it can still influence the decision. Use tests,
-  code review, observations from production and feedback from users.
-- Make failures easy to diagnose. Record enough context to trace an
-  outcome. Omit secrets and avoid logging entire requests.
-- Prefer reversible decisions while requirements are uncertain. Revise
-  them when the evidence changes.
-
-### Shared maintenance
-
-- Agree on conventions and use them consistently.
-- Use comments to explain constraints and decisions the code cannot
-  express. Keep them close to the code they affect and revise them when
-  the reasoning changes.
-- Share responsibility for critical code. More than one team member
-  should be able to change and operate it safely.
-- Automate repeated checks and routine releases. Make the effects of a
-  release observable and plan how to recover from a failed release.
-- Keep a sustainable pace. Account for the recurring cost of workarounds
-  and the team's capacity to maintain what it builds.
-
-## Extreme Programming practices
-
-Extreme Programming (XP) combines short feedback cycles with shared
-responsibility for the design.
-
-### Test-driven development (TDD)
-
-1. Write an automated test for the new behaviour before implementing it.
-   Run the test and confirm that it fails for the expected reason.
-2. Write just enough code to make the test pass. Run the test suite.
-3. With the tests passing, improve the design without changing observable
-   behaviour. Run the tests after each refactoring step.
-
-Tests can detect regressions only in the behaviour they check. Before
-refactoring, add any missing tests for behaviour that must stay the same.
-These tests should pass against the existing code. Separate refactoring
-from changes in behaviour to make failures easier to trace.
-
-### Team practices
-
-- **Pair programming** spreads knowledge of the design.
-- **Collective ownership** lets any team member improve any part of the
-  system.
-- **Continuous integration** combines and verifies changes frequently
-  so the team can detect conflicts early.
-- **Small releases** give the team feedback from users before it commits
-  to further changes.
-
-## Language guides
-
-The [JavaScript and TypeScript](guides/javascript.md) and
-[Python](guides/python.md) guides apply these principles to the
-conventions of each language.
+- [Extreme Programming](practices/extreme-programming.md) covers
+  test-driven development and team practices.
+- [Object Calisthenics](practices/object-calisthenics-summary.md) uses
+  design constraints as exercises.
+- The [JavaScript and TypeScript](guides/javascript.md) and
+  [Python](guides/python.md) guides cover language-specific conventions.
 
 ## Further reading
 
