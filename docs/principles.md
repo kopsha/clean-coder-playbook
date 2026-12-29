@@ -7,8 +7,11 @@
 Choose names that give readers the information they need to predict
 behaviour.
 
-- Use the vocabulary of the domain.
+- Use the vocabulary of the domain. Read each name in the expressions
+  where it appears.
 - Name a value for what it represents and an operation for what it does.
+- Distinguish commands from events. "Cancel order" requests an action.
+  "Order cancelled" reports what happened.
 - Name a test for the condition it checks and the expected outcome.
 
 "Standard delivery is free on a €45 order" describes a fixed example.
@@ -22,33 +25,68 @@ relative to the threshold.
 - Build control flow from sequence, selection and iteration.
 - Keep each function at one level of abstraction. Make the next step
   clear without requiring the reader to trace other functions.
+- Keep side effects out of conditions. Name a complex condition for the
+  decision it represents, such as "eligible for a refund".
+- Use a default branch only when the same action applies to every
+  remaining case.
 - Make failure paths as clear as the successful path.
 
 Early returns help when they remove nesting or make preconditions
 explicit. A simple `if` and `else` can be clearer when the two branches
 represent equally important alternatives.
 
+### Interfaces and contracts
+
+- Define what an operation accepts, what it guarantees and how it can
+  fail. Require only the capabilities it uses.
+- Give results a predictable structure. A search can return a collection
+  regardless of how many matches it finds.
+- Make side effects and costly operations explicit in the interface.
+  State when an operation modifies its inputs or contacts a service.
+
+### Data and state
+
+- Keep mutable state local to the code that owns it. Prefer immutable
+  values when several parts of the system share them.
+- Use local mutation when it is simpler than copying. For example,
+  append items to a new collection as you build it.
+- Distinguish missing, empty, zero and false when they have different
+  meanings.
+
+If a missing delivery charge means the price is unknown, defaulting
+to zero makes delivery free.
+
 ## Make behaviour easy to verify
 
 ### Correctness
 
-- Define what each operation accepts, what it guarantees and how it can
-  fail. Make invalid states difficult to represent.
+- Make invalid states difficult to represent.
 - Validate external data at system boundaries. Represent validated values
   so that later operations can rely on those checks.
+- Describe what prevented the operation from succeeding. Use a distinct
+  error type when callers need to handle a failure differently. Provide
+  details as structured data so callers can act without parsing messages.
 - Handle failures where recovery is possible. Otherwise, let them
-  propagate. Introduce a distinct error type when callers need to
-  distinguish that failure.
-- Test observable behaviour so that changes to the implementation alone
-  leave the tests valid. When practical, reproduce a defect with a failing
-  test before fixing it.
+  propagate. When translating a failure at a boundary, preserve the
+  original cause for diagnosis.
 
 ### Dependencies and side effects
 
-- Make dependencies explicit. Give each operation only the data and
-  capabilities it needs.
+- Make dependencies explicit. Pass only the data an operation needs.
 - Separate decisions from side effects when doing so makes either
   easier to verify.
+- Make the owner of each resource responsible for releasing it on
+  success, failure and cancellation.
+
+### Testing
+
+- Assert the outcomes that matter to callers. A change to internal
+  steps alone should leave the tests valid.
+- Make tests repeatable. Control the clock, random inputs and
+  environment when they affect the result.
+- Use test doubles at system boundaries when external services make
+  tests slow or unpredictable. Check the real integration separately.
+- When practical, reproduce a defect with a failing test before fixing it.
 
 Test a price calculation without taking a payment. Check separately
 that the payment provider receives the calculated amount.
@@ -59,6 +97,8 @@ that the payment provider receives the calculated amount.
 
 - Choose the simplest design that meets current requirements. Defer
   extension points until a concrete need justifies them.
+- Check the codebase and standard library before adding a helper or
+  dependency. Reuse an existing solution when its contract fits.
 - Give each business rule one place to change. Keep independent rules
   separate even when they produce the same result.
 - Measure the cost of a suspected performance problem before optimising.
@@ -74,14 +114,15 @@ alone do not tell us whether the rates should change together.
 
 ### Decomposition
 
-- Group code by responsibility. Hide decisions likely to change behind
-  small, stable interfaces.
+- Group code that changes for the same reason. Hide decisions likely to
+  change behind small, stable interfaces.
 - Give each function one purpose. Extract a step when its name lets the
-  reader understand the caller without opening the function.
+  reader understand the caller without opening the function. Keep
+  cohesive logic together even when it exceeds a preferred line count.
 - Judge a boundary by the work it saves across all callers. A shorter
   function can leave every caller responsible for the same checks.
 - Prefer composition when inheritance would couple otherwise independent
-  parts of the system. Keep mutable state local to the code that owns it.
+  parts of the system.
 
 A function usually suffices for a single operation. Use a class when
 instances have an identity or lifecycle, maintain state or protect an
@@ -127,8 +168,10 @@ revisiting the decision.
 
 ### Shared maintenance
 
-- Agree on conventions and use them consistently. Keep the reasons for
-  design decisions close to the code they affect.
+- Agree on conventions and use them consistently.
+- Use comments to explain constraints and decisions the code cannot
+  express. Keep them close to the code they affect and revise them when
+  the reasoning changes.
 - Share responsibility for critical code. More than one team member
   should be able to change and operate it safely.
 - Automate repeated checks and routine releases. Make the effects of a
