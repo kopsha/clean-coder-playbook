@@ -2,8 +2,8 @@
 
 ## Write a programming handbook
 
-The Markdown files in [`docs/`](docs/) form the book. Its purpose is to
-teach developers how to write better software.
+The book teaches developers how to write better software. Apply these
+guidelines to the chapters in [`docs/`](docs/) listed in [`mkdocs.yml`](mkdocs.yml).
 
 For the first editorial pass, write as dryly and concisely as possible.
 
