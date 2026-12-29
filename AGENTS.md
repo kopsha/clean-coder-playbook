@@ -9,6 +9,10 @@ team conventions.
 Apply these guidelines to the chapters in [`docs/`](docs/) listed in
 [`mkdocs.yml`](mkdocs.yml).
 
+State language-independent principles in the Principles chapter. Describe
+techniques for applying them in Practices. Reserve language guides for
+language-specific conventions, idioms, trade-offs and examples.
+
 For the first editorial pass, write as dryly and concisely as possible.
 
 - List principles directly.
