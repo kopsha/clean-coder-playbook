@@ -33,21 +33,23 @@ explain what the reader should gain and include a short checklist of
 acceptance criteria. For a sequence of edits, link the earlier issues from
 the final review issue.
 
-## Write for a fellow programmer
+## Write a programming handbook
 
-The Markdown files in [`docs/`](docs/) form the book. Write as one programmer
-talking to another. Open with a problem the reader recognises and use it to
-show why a design decision matters.
+The Markdown files in [`docs/`](docs/) form the book. Its purpose is to
+teach teammates how to write better software.
 
-When presenting a rule, explain the problem it solves and when to reconsider
-it. For example, extracting a function can give a step a useful name. It can
-also make the reader jump between two places to follow a single operation.
-Show readers how to judge the result.
+For the first editorial pass, write as dryly and concisely as possible.
 
-Preserve the author’s voice. Never invent personal experiences. Verify
-quotations and attributions against primary sources.
+- List principles directly.
+- Explain reasoning when it is not obvious.
+- Include relevant trade-offs and exceptions.
+- Use small code examples where helpful.
+- Avoid storytelling, rhetorical questions and conversational prose.
+- Remove repetition and filler.
 
-Read the revised passage aloud alongside the text that comes before and
-after it. Cut repetition and check that the ideas still flow without the
-headings. Use the [README](README.md#work-on-the-book) to preview the book
-and run the strict build. Check any links you changed in the preview.
+Prioritise technical accuracy, clarity and completeness. Preserve the
+author's technical judgement. Verify quotations and attributions against
+primary sources.
+
+Use the [README](README.md#work-on-the-book) to preview the book and run
+the strict build. Check any links you changed in the preview.
