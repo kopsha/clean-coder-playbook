@@ -1,24 +1,23 @@
 # The Clean Coder's Playbook
 
-This playbook teaches developers how to design software that others can
-maintain. Use it to evaluate designs, review changes and agree on team
-conventions.
+_Software should be easy to understand, easy to verify, and inexpensive to
+change._
 
-## Goals
-
-- **Easy to understand.** A developer new to the code can follow its
-  logic without tracing the entire system.
-- **Easy to verify.** The team can check that a change has the intended
-  effect and preserves other required behaviour.
-- **Inexpensive to change.** The team can adapt the software to a new
-  requirement without reworking unrelated parts of the system.
+- A developer new to the code can follow its logic without tracing the
+  entire system.
+- The team can check that a change has the intended effect and preserves
+  other required behaviour.
+- The team can meet a new requirement without reworking unrelated parts
+  of the system.
 
 ## Foundations
 
 - **Structured programming** makes control flow explicit so developers
   can reason about a program one part at a time.
-- **Extreme Programming (XP)** uses frequent feedback to check assumptions
-  and adapt the design in small steps.
+- **Extreme Programming (XP)** uses frequent feedback to guide design.
+  In test-driven development (TDD), developers specify the desired
+  behaviour in a failing test before implementing it.
+- **The Zen of Python** favours simple, explicit code that is easy to read.
 
 ## How to use the playbook
 

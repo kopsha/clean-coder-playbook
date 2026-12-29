@@ -2,8 +2,12 @@
 
 ## Write a programming handbook
 
-The book teaches developers how to write better software. Apply these
-guidelines to the chapters in [`docs/`](docs/) listed in [`mkdocs.yml`](mkdocs.yml).
+The book teaches developers how to design software that others can
+maintain. Help readers evaluate designs, review changes and agree on
+team conventions.
+
+Apply these guidelines to the chapters in [`docs/`](docs/) listed in
+[`mkdocs.yml`](mkdocs.yml).
 
 For the first editorial pass, write as dryly and concisely as possible.
 
